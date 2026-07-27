@@ -158,7 +158,7 @@ $$
 <a id="numerical-rank"></a>
 # 数值实验: 定量衡量跨层传递的信息量 (off-diagonal rank)
 
-有了这么多变种，怎么定量、直观地衡量它们比经典残差强在哪？做个朴素的实验：在 $L$ 层网络里选一个截断位置 $t$，看"$1..t$ 层"往"$t{+}1..L$ 层"传信息有多灵活。这份灵活度，由Depth Mixing Matrix的一个*非对角子块 (off-diagonal block)* $\mathbf M[t{:},\,{:}t]$（下三角的左下角，行 $\ge t$、列 $\lt t$）决定：系数全是 1，后面的层就只能无差别地照单全收（经典残差）；系数越自由，"挑着吸收"的空间越大。而**子块 $\mathbf M[t{:},\,{:}t]$ 的 rank 衡量了这份自由度**：
+有了这么多变种，怎么定量、直观地衡量它们比经典残差强在哪？做个朴素的实验：在 $L$ 层网络里选一个截断位置 $t$，看" $1..t$ 层"往" $t{+}1..L$ 层"传信息有多灵活。这份灵活度，由Depth Mixing Matrix的一个*非对角子块 (off-diagonal block)* $\mathbf M[t{:},\,{:}t]$（下三角的左下角，行 $\ge t$、列 $\lt t$）决定：系数全是 1，后面的层就只能无差别地照单全收（经典残差）；系数越自由，"挑着吸收"的空间越大。而**子块 $\mathbf M[t{:},\,{:}t]$ 的 rank 衡量了这份自由度**：
 
 - 普通残差： $\mathbf M[t{:},\,{:}t]$ 全是 1，写成外积 $\mathbf 1\mathbf 1^{\!\top}$，rank 恒为 1，自由度最低。
 - Full AttnRes： $\mathbf M[t{:},\,{:}t]$ 由跨层softmax算出，不受low-rank约束。该块尺寸 $(L{-}t)\times t$，故 $\mathrm{rank}\le\min(t,\,L{-}t)$，在 $t=L/2$ 处取到最大 $\lfloor L/2\rfloor$，自由度最高。
@@ -226,7 +226,7 @@ print("AttnRes  :", order(M_attn))         # 8 = floor(L/2)
 <a id="semisep-history"></a>
 ## 半可分矩阵(Semi-separable matrix)的历史渊源
 
-一个 $n\times n$ 下三角矩阵是 **$k$-semiseparable** 的（Mamba2 定义里把这个 order 记作 $N$；为跟矩阵大小 $n$ 以及后面 Block AttnRes 的 $N$ 区分，这里改用 $k$），意思是：对角线以下的任意子块，rank都不超过 $k$——也就是每个子块都能写成一个"瘦长"的外积 $\mathbf U\mathbf V^{\!\top}$（ $\mathbf U,\mathbf V$ 只有 $k$ 列）。当 $k\ll n$ 时，矩阵信息高度集中：原本 $O(n^3)$ 的矩阵乘、求逆、QR 等运算，都能找到 $O(n)$（更精确是 $O(kn)$）量级的快速算法。
+一个 $n\times n$ 下三角矩阵是 **$k$-semiseparable** 的（Mamba2 定义里把这个 order 记作 $N$；为跟矩阵大小 $n$ 以及后面 Block AttnRes 的 $N$ 区分，这里改用 $k$），意思是：对角线以下的任意子块，rank都不超过 $k$——也就是每个子块都能写成一个"瘦长"的外积 $\mathbf U\mathbf V^{\!\top}$（ $\mathbf U,\mathbf V$ 只有 $k$ 列）。当 $k\ll n$ 时，矩阵信息高度集中：原本 $O(n^3)$ 的矩阵乘、求逆、QR 等运算，都能找到 $O(n)$ （更精确是 $O(kn)$ ）量级的快速算法。
 
 这类矩阵经典的来源，是**一维差分算子的逆**（Gantmacher & Krein；Vandebril 等，见文末参考文献）。举个例子：一根两端固定的弦受载荷 $f$，稳态形变 $u$ 满足泊松方程 $-u''=f$。用三点差分离散二阶导，得到一个稀疏的三对角矩阵 $\mathbf T=\mathrm{tridiag}(-1,2,-1)$（每个节点只跟左右邻居耦合，很局域）。它的逆却是**稠密**的，且有干净的闭式解：
 

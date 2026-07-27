@@ -30,7 +30,7 @@ Notation varies across papers: the expansion factor is $n=4$ in the mHC paper an
 | $l,\,i$ | Layer indices; $l$ is the **receiving** layer, $i$ the **source** layer, always $i\le l$ | — |
 | $\mathbf h_l\in\mathbb R^{d}$ | Input hidden state to layer $l$ | — |
 | $f_l(\cdot)$ | Nonlinear transform of layer $l$ (Attention or FFN forward, without the residual add) | — |
-| $\mathbf v_l\in\mathbb R^{d}$ | Layer-$l$ output $f_l(\mathbf h_l)$; by convention $\mathbf v_0=\mathbf h_1$ is the embedding | $v_i$ |
+| $\mathbf v_l\in\mathbb R^{d}$ | Layer- $l$ output $f_l(\mathbf h_l)$; by convention $\mathbf v_0=\mathbf h_1$ is the embedding | $v_i$ |
 | $d$ | Hidden dimension | — |
 | $m$ | mHC stream expansion factor (DS-V4 uses $4$) | Written $n$ in the original |
 | $\mathbf M\in\mathbb R^{L\times L}$ | **Depth Mixing Matrix**, (strictly) lower triangular; $\mathbf M_{l,i}$ = weight that receiving layer $l$ assigns to source output $\mathbf v_i$, so $\mathbf h_l=\sum_{i\lt l}\mathbf M_{l,i}\mathbf v_i$ | Written $\mathbf M_{i\to l}$ |
@@ -226,7 +226,7 @@ Some ML papers call it "semiseparable rank"; we follow the numerical-analysis na
 <a id="semisep-history"></a>
 ## Where semi-separable matrices come from
 
-An $n\times n$ lower-triangular matrix is **$k$-semiseparable** (Mamba-2 writes this order as $N$; to avoid clashing with matrix size $n$ and with Block AttnRes's $N$, we use $k$ here) if every sub-block strictly below the diagonal has rank at most $k$ — i.e. each such block factors as a "skinny" outer product $\mathbf U\mathbf V^{\!\top}$ ($\mathbf U,\mathbf V$ have only $k$ columns). When $k\ll n$, the matrix is highly structured: matmul, inversion, QR, and friends that normally cost $O(n^3)$ admit $O(n)$ (more precisely $O(kn)$) algorithms.
+An $n\times n$ lower-triangular matrix is **$k$-semiseparable** (Mamba-2 writes this order as $N$; to avoid clashing with matrix size $n$ and with Block AttnRes's $N$, we use $k$ here) if every sub-block strictly below the diagonal has rank at most $k$ — i.e. each such block factors as a "skinny" outer product $\mathbf U\mathbf V^{\!\top}$ ($\mathbf U,\mathbf V$ have only $k$ columns). When $k\ll n$, the matrix is highly structured: matmul, inversion, QR, and friends that normally cost $O(n^3)$ admit $O(n)$ (more precisely $O(kn)$ ) algorithms.
 
 The classical source of these matrices is the **inverse of a 1-D difference operator** (Gantmacher & Krein; Vandebril et al.; see references). Example: a string fixed at both ends, under load $f$, has steady deflection $u$ solving Poisson's equation $-u''=f$. A three-point stencil for the second derivative gives a sparse tridiagonal $\mathbf T=\mathrm{tridiag}(-1,2,-1)$ (each node couples only to its neighbors — very local). Its inverse is **dense**, with a clean closed form:
 
