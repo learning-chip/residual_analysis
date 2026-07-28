@@ -1,4 +1,4 @@
-# Understanding the information capacity of mHC and AttnRes from a matrix view
+# Understanding the information capacity of mHC and AttnRes from matrix analysis
 
 With the Kimi-K3 weights out, I went back through the [Attention Residuals (AttnRes) paper](https://arxiv.org/abs/2603.15031), and that also clarified the math behind [DS-V4 mHC](https://arxiv.org/abs/2512.24880).
 
