@@ -1,5 +1,7 @@
 # Understanding the information capacity of mHC and AttnRes from matrix analysis
 
+Date: 2026/07/27; Author: Jiawei Zhuang
+
 With the Kimi-K3 weights out, I went back through the [Attention Residuals (AttnRes) paper](https://arxiv.org/abs/2603.15031), and that also clarified the math behind [DS-V4 mHC](https://arxiv.org/abs/2512.24880).
 
 Section 6.2 of AttnRes, "Residual Connections as Structured Matrices", sketches some neat matrix properties of residual variants (including mHC and block AttnRes), but does not really unpack them. This post fills in the proofs, checks them in code, works a few concrete examples, and ties the story back to classical numerical analysis / physics.
